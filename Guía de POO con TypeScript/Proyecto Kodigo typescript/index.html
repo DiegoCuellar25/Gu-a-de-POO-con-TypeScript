@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cabecera Página Interactiva Mejorada</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      display: flex;
+      justify-content: center; /* centra horizontal */
+      align-items: center;     /* centra vertical */
+      flex-direction: column;  /* apila vertical */
+      min-height: 100vh;
+      background: #f9f9f9;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    form, #preview, #resumen {
+      width: 320px;
+      max-width: 90vw;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+
+    input, select, button {
+      padding: 6px;
+      width: 100%;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    #preview {
+      margin-top: 30px;
+      padding: 20px;
+      border: 2px solid #ccc;
+      background: white;
+      min-height: 80px;
+    }
+
+    #resumen {
+      margin-top: 20px;
+      font-style: italic;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Ejercicio 1 de poo con typescript</h2>
+
+  <form id="formCabecera">
+    <label for="titulo">Título:</label>
+    <input type="text" id="titulo" value="Ingrese cualquier valor" />
+
+    <label for="color">Color:</label>
+    <input type="color" id="color" value="#003366" />
+
+    <label for="fuente">Fuente:</label>
+    <select id="fuente">
+      <option value="Arial" selected>Arial</option>
+      <option value="Verdana">Verdana</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Courier New">Courier New</option>
+      <option value="Tahoma">Tahoma</option>
+    </select>
+
+    <label for="alineacion">Alineación:</label>
+    <select id="alineacion">
+      <option value="izquierda">Izquierda</option>
+      <option value="centrado" selected>Centrado</option>
+      <option value="derecha">Derecha</option>
+    </select>
+
+    <button type="button" id="btnReset">Restablecer valores</button>
+  </form>
+
+  <div id="preview"></div>
+  <div id="resumen"></div>
+
+  <script>
+    class CabeceraPagina {
+      constructor(titulo, color, fuente) {
+        this.titulo = titulo;
+        this.color = color;
+        this.fuente = fuente;
+        this.alineacion = 'izquierda';
+        this.defaults = {
+          titulo: 'Mi página interactiva',
+          color: '#003366',
+          fuente: 'Arial',
+          alineacion: 'izquierda',
+        };
+      }
+
+      obtenerPropiedades() {
+        return {
+          titulo: this.titulo,
+          color: this.color,
+          fuente: this.fuente,
+          alineacion: this.alineacion,
+        };
+      }
+
+      definirAlineacion(alineacion) {
+        if (['izquierda', 'derecha', 'centrado'].includes(alineacion)) {
+          this.alineacion = alineacion;
+        }
+      }
+
+      cambiarTitulo(nuevoTitulo) {
+        this.titulo = nuevoTitulo;
+      }
+
+      cambiarColor(nuevoColor) {
+        this.color = nuevoColor;
+      }
+
+      cambiarFuente(nuevaFuente) {
+        this.fuente = nuevaFuente;
+      }
+
+      cambiarAlineacion(nuevaAlineacion) {
+        this.definirAlineacion(nuevaAlineacion);
+      }
+
+      resetear() {
+        this.titulo = this.defaults.titulo;
+        this.color = this.defaults.color;
+        this.fuente = this.defaults.fuente;
+        this.alineacion = this.defaults.alineacion;
+      }
+
+      obtenerResumen() {
+        return `Título: "${this.titulo}", Color: ${this.color}, Fuente: ${this.fuente}, Alineación: ${this.alineacion}`;
+      }
+
+      imprimirPropiedades() {
+        console.log(this.obtenerResumen());
+      }
+
+      mostrarEnHTML(contenedor) {
+        contenedor.innerHTML = '';
+        const encabezado = document.createElement('h1');
+        encabezado.textContent = this.titulo;
+        encabezado.style.color = this.color;
+        encabezado.style.fontFamily = this.fuente;
+
+        switch (this.alineacion) {
+          case 'izquierda':
+            encabezado.style.textAlign = 'left';
+            break;
+          case 'derecha':
+            encabezado.style.textAlign = 'right';
+            break;
+          case 'centrado':
+            encabezado.style.textAlign = 'center';
+            break;
+        }
+
+        contenedor.appendChild(encabezado);
+      }
+    }
+
+    // Referencias DOM
+    const tituloInput = document.getElementById('titulo');
+    const colorInput = document.getElementById('color');
+    const fuenteSelect = document.getElementById('fuente');
+    const alineacionSelect = document.getElementById('alineacion');
+    const previewDiv = document.getElementById('preview');
+    const resumenDiv = document.getElementById('resumen');
+    const btnReset = document.getElementById('btnReset');
+
+    const cabecera = new CabeceraPagina(
+      tituloInput.value,
+      colorInput.value,
+      fuenteSelect.value
+    );
+    cabecera.definirAlineacion(alineacionSelect.value);
+    
+    function actualizarVista() {
+      cabecera.cambiarTitulo(tituloInput.value);
+      cabecera.cambiarColor(colorInput.value);
+      cabecera.cambiarFuente(fuenteSelect.value);
+      cabecera.cambiarAlineacion(alineacionSelect.value);
+      cabecera.imprimirPropiedades();
+      cabecera.mostrarEnHTML(previewDiv);
+      resumenDiv.textContent = cabecera.obtenerResumen();
+    }
+
+    tituloInput.addEventListener('input', actualizarVista);
+    colorInput.addEventListener('input', actualizarVista);
+    fuenteSelect.addEventListener('change', actualizarVista);
+    alineacionSelect.addEventListener('change', actualizarVista);
+
+    btnReset.addEventListener('click', () => {
+      cabecera.resetear();
+
+      tituloInput.value = cabecera.titulo;
+      colorInput.value = cabecera.color;
+      fuenteSelect.value = cabecera.fuente;
+      alineacionSelect.value = cabecera.alineacion;
+
+      actualizarVista();
+    });
+
+    actualizarVista();
+  </script>
+</body>
+</html>
